@@ -12,6 +12,8 @@ class User(Base):
     paid = Column(Boolean, default=False)
     paid_until = Column(DateTime, nullable=True)
 
+    trial_started_at = Column(DateTime, nullable=True)
+    trial_until = Column(DateTime, nullable=True)
 class Camera(Base):
     __tablename__ = "cameras"
 
