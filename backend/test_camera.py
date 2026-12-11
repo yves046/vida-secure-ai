@@ -1,27 +1,23 @@
 import cv2
 
-# Remplace par ton URL RTSP Tapo
-rtsp = "rtsp://Yves040:Yves46839488@10.10.10.33:554/stream1"
+rtsp = "rtsp://Yves040:Yves46839488@192.168.1.120:554/stream1"
 
-# Forcer FFMPEG et H264
-cap = cv2.VideoCapture(rtsp, cv2.CAP_FFMPEG)
-cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*'H264'))
+cap = cv2.VideoCapture()
 
-if not cap.isOpened():
-    print("Impossible de se connecter à la caméra")
-    exit()
+cap.open(rtsp, cv2.CAP_FFMPEG)
 
-print("Connexion réussie ! Appuyez sur 'q' pour quitter.")
+print("Ouvert :", cap.isOpened())
 
-while True:
+while cap.isOpened():
     ret, frame = cap.read()
+
     if not ret:
-        print("Frame non reçue")
-        break
+        print("Pas de frame")
+        continue
 
-    cv2.imshow("Camera Tapo", frame)
+    cv2.imshow("VIDA TEST", frame)
 
-    if cv2.waitKey(1) & 0xFF == ord('q'):
+    if cv2.waitKey(1) & 0xFF == ord("q"):
         break
 
 cap.release()

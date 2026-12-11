@@ -26,3 +26,54 @@ security_log.txt
 # macOS
 .DS_Store
 *.db.backup
+
+# Environment variables
+.env.*
+!.env.example
+
+# Python environments
+venv/
+vida311/
+.venv/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Backups
+*.backup
+*.bak
+
+# Frontend builds
+dist/
+
+# Fichiers locaux et données sensibles
+.DS_Store
+**/.DS_Store
+backend/client_config.json
+backend/alerts.csv
+
+# Sauvegardes de travail
+*.backup_*
+*.bak-*
+*.before_*
+*.live_backup_*
+*.postgres_backup_*
+
+# Artefacts locaux sensibles - ne jamais envoyer sur GitHub
+/backend/backups/
+/legacy_backup/
+/backend/yolo11n.pt
+
+# Exceptions : ressources visuelles du frontend VIDA
+!frontend/public/vida-logo.png
+!frontend/src/assets/hero.png
+
+# Caches Python et tests
+__pycache__/
+**/__pycache__/
+.pytest_cache/
+**/.pytest_cache/
+
+

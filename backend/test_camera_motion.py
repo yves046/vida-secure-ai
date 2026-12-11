@@ -1,7 +1,7 @@
 import cv2
 
 # Remplace par ton URL RTSP
-rtsp_url = "rtsp://Yves040:Yves46839488@10.10.10.33:554/stream1"
+rtsp_url = "rtsp://Yves040:Yves46839488@192.168.1.120:554/stream1"
 
 cap = cv2.VideoCapture(rtsp_url)
 if not cap.isOpened():

@@ -13,8 +13,8 @@ from email.message import EmailMessage
 CAPTURE_DIR = "captures"
 os.makedirs(CAPTURE_DIR, exist_ok=True)
 
-EMAIL_SENDER = "laetitiavautrelle17@gmail.com"
-EMAIL_PASSWORD = "cwlq yjoy dfhd odit"
+EMAIL_SENDER = os.getenv("EMAIL_SENDER")
+EMAIL_PASSWORD = os.getenv("EMAIL_APP_PASSWORD")
 
 # =========================
 # EMAIL

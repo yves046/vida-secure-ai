@@ -9,24 +9,20 @@ export default function Login() {
   try {
     const body = `username=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
 
-    const res = await fetch("http://127.0.0.1:8000/login", {
-      method: "POST",
+    const res = await API.post("/login", body, {
       headers: {
-        "Content-Type": "application/x-www-form-urlencoded"
+        "Content-Type": "application/x-www-form-urlencoded",
       },
-      body: body
     });
 
-    const data = await res.json();
+    const data = res.data;
 
-    console.log(data);
 
-    if (res.ok) {
+    if (data.access_token) {
       localStorage.setItem("token", data.access_token);
-      alert("Connexion réussie");
       window.location.href = "/dashboard";
     } else {
-      alert("Erreur connexion");
+      alert("Réponse de connexion invalide");
     }
 
   } catch (err) {

@@ -1,0 +1,825 @@
+.client-layout {
+  min-height: 100vh;
+  display: flex;
+  color: #eaf4ff;
+  background: #071321;
+}
+
+.client-sidebar {
+  width: 255px;
+  min-height: 100vh;
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  background: #0b1b2d;
+  border-right: 1px solid rgba(143, 190, 255, .12);
+}
+
+.client-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid rgba(143, 190, 255, .12);
+}
+
+.client-brand img {
+  width: 150px;
+  height: 65px;
+  object-fit: contain;
+}
+
+.client-brand span,
+.client-eyebrow {
+  color: #00c8ff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.8px;
+}
+
+.client-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.client-nav button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 13px;
+  color: #91a8bf;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 13px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.client-nav button span {
+  width: 20px;
+  color: #00c8ff;
+  font-size: 17px;
+  text-align: center;
+}
+
+.client-nav button:hover,
+.client-nav button.active {
+  color: #00c8ff;
+  background: rgba(0, 200, 255, .1);
+}
+
+.client-sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-top: auto;
+  padding-top: 25px;
+  border-top: 1px solid rgba(143, 190, 255, .12);
+}
+
+.client-sidebar-bottom small {
+  color: #71869d;
+  font-size: 11px;
+}
+
+.client-sidebar-bottom strong {
+  overflow-wrap: anywhere;
+  color: #dceafa;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.client-sidebar-bottom button {
+  margin-top: 10px;
+  padding: 11px;
+  color: #ff9b9b;
+  background: rgba(255, 80, 80, .07);
+  border: 1px solid rgba(255, 80, 80, .18);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.client-main {
+  flex: 1;
+  min-width: 0;
+  padding: 34px;
+}
+
+.client-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid rgba(143, 190, 255, .12);
+}
+
+.client-topbar h1 {
+  margin: 8px 0 0;
+  color: #fff;
+  font-size: 27px;
+}
+
+.client-topbar-user {
+  max-width: 300px;
+  overflow-wrap: anywhere;
+  color: #91a8bf;
+  font-size: 12px;
+}
+
+.client-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin: 30px 0;
+}
+
+.client-welcome h2,
+.client-section-heading h2 {
+  margin: 0 0 8px;
+  color: #fff;
+  font-size: 18px;
+}
+
+.client-welcome p,
+.client-section-heading p {
+  margin: 0;
+  color: #91a8bf;
+  font-size: 12px;
+}
+
+.client-refresh,
+.client-section-heading button {
+  padding: 11px 15px;
+  color: #00c8ff;
+  background: rgba(0, 200, 255, .09);
+  border: 1px solid rgba(0, 200, 255, .25);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.client-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.client-stat {
+  padding: 22px;
+  background: #0d1d31;
+  border: 1px solid rgba(143, 190, 255, .12);
+  border-radius: 12px;
+}
+
+.client-stat span {
+  display: block;
+  color: #91a8bf;
+  font-size: 12px;
+}
+
+.client-stat strong {
+  display: block;
+  margin-top: 15px;
+  color: #00c8ff;
+  font-size: 30px;
+}
+
+.client-panel {
+  min-width: 0;
+  margin-bottom: 22px;
+  padding: 24px;
+  background: #0d1d31;
+  border: 1px solid rgba(143, 190, 255, .12);
+  border-radius: 12px;
+}
+
+.client-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.client-section-heading button {
+  flex-shrink: 0;
+}
+
+.client-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.client-list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 17px 5px;
+  border-bottom: 1px solid rgba(143, 190, 255, .08);
+}
+
+.client-list-row:last-child {
+  border-bottom: 0;
+}
+
+.client-list-row > div:first-child {
+  min-width: 0;
+}
+
+.client-list-row strong,
+.client-list-row small {
+  display: block;
+}
+
+.client-list-row strong {
+  color: #fff;
+  font-size: 13px;
+}
+
+.client-list-row small {
+  margin-top: 5px;
+  color: #71869d;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.client-status {
+  flex-shrink: 0;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.client-status.online {
+  color: #57dfa4;
+  background: rgba(45, 205, 135, .09);
+  border: 1px solid rgba(45, 205, 135, .2);
+}
+
+.client-status.offline {
+  color: #ff9b9b;
+  background: rgba(255, 80, 80, .08);
+  border: 1px solid rgba(255, 80, 80, .2);
+}
+
+.client-muted,
+.client-count {
+  color: #91a8bf;
+  font-size: 11px;
+}
+
+.client-empty {
+  padding: 28px 10px;
+  color: #91a8bf;
+  font-size: 12px;
+  text-align: center;
+}
+
+.client-error {
+  color: #ff9b9b;
+  font-size: 12px;
+}
+
+.client-notice {
+  margin: 20px 0;
+  padding: 13px 16px;
+  color: #ffd28a;
+  background: rgba(255, 180, 60, .08);
+  border: 1px solid rgba(255, 180, 60, .2);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.client-evidence {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #00c8ff;
+  font-size: 10px;
+  text-align: right;
+}
+
+.client-account {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.client-account > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 17px;
+  background: #081626;
+  border: 1px solid rgba(143, 190, 255, .1);
+  border-radius: 9px;
+}
+
+.client-account span {
+  color: #91a8bf;
+  font-size: 11px;
+}
+
+.client-account strong {
+  color: #eaf4ff;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.client-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  color: #00c8ff;
+  background: #071321;
+  font-size: 14px;
+}
+
+@media (max-width: 1050px) {
+  .client-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .client-main {
+    padding: 25px;
+  }
+}
+
+@media (max-width: 700px) {
+  .client-layout {
+    flex-direction: column;
+  }
+
+  .client-sidebar {
+    width: 100%;
+    min-height: auto;
+    padding: 15px;
+  }
+
+  .client-brand {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-bottom: 12px;
+  }
+
+  .client-brand img {
+    width: 115px;
+    height: 45px;
+  }
+
+  .client-nav {
+    flex-direction: row;
+    gap: 6px;
+    margin-top: 12px;
+    padding-bottom: 5px;
+    overflow-x: auto;
+  }
+
+  .client-nav button {
+    flex-shrink: 0;
+    width: auto;
+    padding: 10px;
+    font-size: 11px;
+  }
+
+  .client-sidebar-bottom {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .client-sidebar-bottom button {
+    margin: 0 0 0 auto;
+  }
+
+  .client-main {
+    padding: 20px 15px;
+  }
+
+  .client-topbar,
+  .client-welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .client-topbar h1 {
+    font-size: 23px;
+  }
+
+  .client-stats {
+    gap: 10px;
+  }
+
+  .client-stat {
+    padding: 15px;
+  }
+
+  .client-stat strong {
+    font-size: 24px;
+  }
+
+  .client-panel {
+    padding: 16px;
+  }
+
+  .client-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .client-account {
+    grid-template-columns: 1fr;
+  }
+
+  .client-list-row {
+    align-items: flex-start;
+  }
+
+  .client-muted {
+    text-align: right;
+  }
+}
+
+/* OFFRES D'ABONNEMENT SASPAY */
+.client-plans {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.client-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px;
+  background: #081626;
+  border: 1px solid rgba(0, 200, 255, .2);
+  border-radius: 12px;
+}
+
+.client-plan h3 {
+  margin: 0;
+  color: #eaf4ff;
+  font-size: 18px;
+}
+
+.client-plan > p:not(.client-plan-price) {
+  color: #91a8bf;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.client-plan-price {
+  margin: 0;
+  color: #00c8ff;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.client-plan-price span {
+  color: #91a8bf;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.client-plan button {
+  margin-top: auto;
+  padding: 12px 16px;
+  color: #071321;
+  background: #00c8ff;
+  border: 0;
+  border-radius: 7px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.client-plan button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .client-plans {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* PROGRAMMATION DES HORAIRES DE SURVEILLANCE */
+.schedule-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.schedule-item,
+.schedule-rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 0;
+  border-bottom: 1px solid rgba(143, 190, 255, .1);
+}
+
+.schedule-item strong,
+.schedule-item small {
+  display: block;
+}
+
+.schedule-item strong,
+.schedule-status > strong,
+.schedule-manual > strong,
+.schedule-rules-heading > strong {
+  color: #fff;
+  font-size: 13px;
+}
+
+.schedule-item small {
+  margin-top: 5px;
+  color: #91a8bf;
+  font-size: 11px;
+}
+
+.schedule-actions,
+.schedule-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.schedule-actions button,
+.schedule-rules-heading button,
+.schedule-form-actions button,
+.schedule-assignment > button {
+  padding: 10px 13px;
+  color: #00c8ff;
+  background: rgba(0, 200, 255, .09);
+  border: 1px solid rgba(0, 200, 255, .25);
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.schedule-delete {
+  color: #ff9b9b !important;
+  background: rgba(255, 80, 80, .07) !important;
+  border: 1px solid rgba(255, 80, 80, .2) !important;
+}
+
+.schedule-secondary {
+  color: #c2d2e4 !important;
+  background: rgba(143, 190, 255, .07) !important;
+  border: 1px solid rgba(143, 190, 255, .18) !important;
+}
+
+.schedule-form,
+.schedule-assignment {
+  display: grid;
+  gap: 16px;
+}
+
+.schedule-form label,
+.schedule-assignment label,
+.schedule-manual label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #91a8bf;
+  font-size: 12px;
+}
+
+.schedule-form input:not([type="checkbox"]),
+.schedule-form select,
+.schedule-assignment select,
+.schedule-manual select {
+  width: 100%;
+  min-height: 40px;
+  padding: 9px 11px;
+  color: #eaf4ff;
+  background: #081626;
+  border: 1px solid rgba(143, 190, 255, .2);
+  border-radius: 7px;
+  color-scheme: dark;
+}
+
+.schedule-checkbox {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center;
+  gap: 9px !important;
+}
+
+.schedule-checkbox input {
+  accent-color: #00c8ff;
+}
+
+.schedule-rules-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.schedule-rule {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr auto auto;
+  align-items: end;
+}
+
+.schedule-rule > button {
+  padding: 9px;
+  color: #ff9b9b;
+  background: rgba(255, 80, 80, .07);
+  border: 1px solid rgba(255, 80, 80, .2);
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.schedule-rule > button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+
+.schedule-form-actions {
+  margin-top: 10px;
+}
+
+.schedule-form-actions button[type="submit"] {
+  color: #071321;
+  background: #00c8ff;
+  border-color: #00c8ff;
+  font-weight: 700;
+}
+
+.schedule-assignment {
+  grid-template-columns: 1fr 1fr auto;
+  align-items: end;
+}
+
+.schedule-status,
+.schedule-manual {
+  margin-top: 24px;
+  padding: 18px;
+  background: #081626;
+  border: 1px solid rgba(143, 190, 255, .1);
+  border-radius: 9px;
+}
+
+.schedule-status-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.schedule-status-grid span {
+  color: #91a8bf;
+  font-size: 11px;
+}
+
+.schedule-status-grid b {
+  color: #eaf4ff;
+  font-weight: 600;
+}
+
+.schedule-manual p {
+  margin: 8px 0 16px;
+}
+
+.schedule-manual > label {
+  max-width: 260px;
+  margin-bottom: 15px;
+}
+
+.schedule-notice {
+  padding: 12px 14px;
+  color: #57dfa4;
+  background: rgba(45, 205, 135, .08);
+  border: 1px solid rgba(45, 205, 135, .2);
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+@media (max-width: 700px) {
+  .schedule-rule {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+
+  .schedule-assignment {
+    grid-template-columns: 1fr;
+  }
+
+  .schedule-status-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .schedule-item {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+
+/* CALCULATEUR D'ABONNEMENT ESPACE CLIENT */
+.client-pricing-calculator {
+  display: grid;
+  gap: 18px;
+  max-width: 720px;
+  padding: 25px;
+  background: #081626;
+  border: 1px solid rgba(0, 200, 255, .22);
+  border-radius: 12px;
+}
+
+.client-pricing-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  color: #dcecff;
+  font-size: 13px;
+}
+
+.client-pricing-row strong {
+  color: #00c8ff;
+  font-size: 19px;
+}
+
+.client-pricing-range {
+  width: 100%;
+  margin: 8px 0;
+  accent-color: #00c8ff;
+  cursor: pointer;
+}
+
+.client-pricing-range-labels {
+  display: flex;
+  justify-content: space-between;
+  color: #91a8bf;
+  font-size: 11px;
+}
+
+.client-pricing-summary {
+  display: grid;
+  gap: 9px;
+  padding: 18px;
+  background: rgba(0, 200, 255, .06);
+  border: 1px solid rgba(0, 200, 255, .14);
+  border-radius: 9px;
+}
+
+.client-pricing-summary span,
+.client-pricing-summary small,
+.client-pricing-note {
+  color: #91a8bf;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.client-pricing-summary strong {
+  color: #00c8ff;
+  font-size: 27px;
+}
+
+.client-pricing-button {
+  min-height: 46px;
+  padding: 12px 16px;
+  color: #071321;
+  background: #00c8ff;
+  border: 0;
+  border-radius: 7px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.client-pricing-button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.client-pricing-note {
+  margin: 0;
+}
+
+@media (max-width: 560px) {
+  .client-pricing-calculator {
+    padding: 18px;
+  }
+}

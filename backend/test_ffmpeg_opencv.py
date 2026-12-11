@@ -2,7 +2,7 @@ import subprocess
 import cv2
 import numpy as np
 
-url = "rtsp://Yves040:Yves46839488@10.10.10.33:554/stream1"
+url = "rtsp://Yves040:Yves46839488@192.168.1.120:554/stream1"
 
 command = [
     "ffmpeg",

@@ -96,6 +96,7 @@ def get_me(
     return {
         "id": current_user.id,
         "email": current_user.email,
+        "role": current_user.role,
         "paid": current_user.paid,
         "paid_until": (
             current_user.paid_until.isoformat()

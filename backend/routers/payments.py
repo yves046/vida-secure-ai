@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 import models
 from deps import get_db, get_current_user
-
+from security import create_access_token
 
 router = APIRouter(
     tags=["Payments"]
@@ -89,8 +89,16 @@ def payment_success(
     user.paid_until = datetime.utcnow() + timedelta(days=30)
     db.commit()
 
-    return {"message": "Paiement validé"}
+    token = create_access_token(
+        {"sub": str(user.id)}
+    )
 
+    return {
+        "message": "Paiement validé",
+        "access_token": token,
+        "token_type": "bearer",
+        "email": user.email
+    }
 
 @router.post("/init-payment")
 def init_payment(

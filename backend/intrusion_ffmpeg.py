@@ -6,7 +6,7 @@ import os
 import threading
 from queue import Queue
 
-rtsp = "rtsp://Yves040:Yves46839488@10.10.10.33:554/stream1"
+rtsp = "rtsp://Yves040:Yves46839488@192.168.1.120:554/stream1"
 
 # dossier pour sauvegarder images
 os.makedirs("captures", exist_ok=True)

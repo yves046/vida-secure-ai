@@ -119,7 +119,7 @@ with col1:
 
     rtsp_url = st.text_input(
         "URL RTSP",
-        "rtsp://Yves040:Yves46839488@10.10.10.33:554/stream1"
+        "rtsp://Yves040:Yves46839488@192.168.1.120:554/stream1"
     )
 
     start_stream = st.button("Démarrer")

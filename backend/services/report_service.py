@@ -1,4 +1,5 @@
 import time
+from services.storage_service import BASE_DIR, get_storage_path
 
 from reportlab.platypus import (
     SimpleDocTemplate,
@@ -25,7 +26,12 @@ def create_pdf_report(
 
     timestamp = int(time.time())
 
-    pdf_name = f"rapport_{timestamp}.pdf"
+    pdf_name = str(
+        get_storage_path(
+            "reports",
+            f"rapport_{timestamp}.pdf"
+        ).relative_to(BASE_DIR)
+    )
 
     license_id = f"VIDA-CAMERA-{incident_id}"
 
@@ -157,7 +163,10 @@ def create_pdf_report(
     )
 
     elements.append(
-        Paragraph("✓ Notification e-mail envoyée", styles["Normal"])
+        Paragraph(
+            "✓ Rapport généré. Notification e-mail traitée séparément.",
+            styles["Normal"]
+        )
     )
 
     elements.append(

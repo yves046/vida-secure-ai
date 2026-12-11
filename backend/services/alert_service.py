@@ -1,7 +1,7 @@
 import os
 import time
 
-from intrusion import record_video, get_camera_state
+
 
 from incident_db import (
     find_open_incident,
@@ -15,7 +15,7 @@ from database import SessionLocal
 from models import Camera, User
 
 
-ALERT_EMAIL = "yvestoure717@gmail.com"
+
 
 def create_alert(
     user_id,
@@ -24,8 +24,7 @@ def create_alert(
     persons_count,
     intrusion_duration,
     detection
-):   
-
+):
     db = SessionLocal()
 
     try:
@@ -45,16 +44,29 @@ def create_alert(
         )
 
         if camera is None:
-            print(
-                f"ERREUR : caméra {camera_id} introuvable "
-                f"pour l'utilisateur {user_id}."
-            )
-            return
+            return {
+                "incident_created": False,
+                "email_sent": False,
+                "error": "Caméra introuvable pour cet utilisateur."
+            }
 
-        client_name = (
-            user.email
-            if user is not None
-            else f"Client VIDA #{user_id}"
+        if user is None or not user.email:
+            return {
+                "incident_created": False,
+                "email_sent": False,
+                "error": "Utilisateur ou adresse e-mail introuvable."
+            }
+
+        client_name = user.email
+        alert_email = user.email
+
+        print(
+            "DIAGNOSTIC DESTINATAIRE VIDA :",
+            repr(alert_email),
+            "| USER_ID :",
+            user_id,
+            "| CAMERA_ID :",
+            camera_id
         )
 
         site_name = (
@@ -74,108 +86,151 @@ def create_alert(
     )
 
     if incident:
-
         print("Incident déjà ouvert")
 
-        update_last_detection(
-            incident[0]
-        )
+        update_last_detection(incident[0])
 
-        return
+        return {
+            "incident_created": False,
+            "email_sent": False,
+            "incident_id": incident[0],
+            "message": "Incident existant actualisé."
+        }
 
+    print("Nouvel incident")
+
+    from intrusion import record_video, get_camera_state
+
+    state = get_camera_state(camera_id)
+
+    # Capture atomique des images et de leurs horodatages.
+    with state["frame_buffer_lock"]:
+        frames = list(state["frame_buffer"])
+        frame_timestamps = list(state["frame_timestamps"])
+
+    # Capture du buffer audio correspondant.
+    with state["audio_buffer_lock"]:
+        audio_buffer = state.get("audio_buffer")
+
+    audio_chunks = (
+        audio_buffer.snapshot()
+        if audio_buffer is not None
+        else []
+    )
+
+    if not frames:
+        return {
+            "incident_created": False,
+            "email_sent": False,
+            "error": "Aucune image disponible dans le buffer caméra."
+        }
+
+    files = record_video(
+        frames,
+        detection,
+        frame_timestamps=frame_timestamps,
+        audio_chunks=audio_chunks
+    )
+
+    if not files:
+        return {
+            "incident_created": False,
+            "email_sent": False,
+            "error": "Impossible de capturer les preuves."
+        }
+
+    video_path = files["video"]
+    image_filename = files["image"]
+
+    incident_id = f"VIDA-{int(time.time())}"
+
+    if persons_count >= 3:
+        alert_level = "CRITIQUE"
+    elif persons_count == 2:
+        alert_level = "ÉLEVÉ"
     else:
+        alert_level = "MODÉRÉ"
 
-        print("Nouvel incident")
+    pdf_filename = create_pdf_report(
+        image_path=image_filename,
+        incident_id=incident_id,
+        client_name=client_name,
+        site_name=site_name,
+        zone_name=zone_name,
+        persons_count=persons_count,
+        intrusion_duration=intrusion_duration,
+        alert_level=alert_level
+    )
 
-        state = get_camera_state(camera_id)
+    from services.storage_service import get_storage_path
 
-        files = record_video(
-            list(state["frame_buffer"]),
-            detection
-        )
+    evidence = {
+        "PDF": get_storage_path("reports", pdf_filename),
+        "IMAGE": get_storage_path("images", image_filename),
+        "VIDEO": get_storage_path("videos", video_path)
+    }
 
-        if files is None:
-            return
-
-        video_path = files["video"]
-        image_filename = files["image"]
-
-        print("CHEMIN VIDEO :", video_path)
-
-        incident_id = f"VIDA-{int(time.time())}"
-
-        if persons_count >= 3:
-            alert_level = "CRITIQUE"
-        elif persons_count == 2:
-            alert_level = "ÉLEVÉ"
-        else:
-            alert_level = "MODÉRÉ"
-
-        pdf_filename = create_pdf_report(
-            image_path=image_filename,
-            incident_id=incident_id,
-            client_name=client_name,
-            site_name=site_name,
-            zone_name=zone_name,
-            persons_count=persons_count,
-            intrusion_duration=intrusion_duration,
-            alert_level=alert_level
-        )
-
-        save_incident(
-            user_id=user_id,
-            camera_id=camera_id,
-            incident_id=incident_id,
-            timestamp=time.strftime("%Y-%m-%d %H:%M:%S"),
-            client_name=client_name,
-            site_name=site_name,
-            zone_name=zone_name,
-            alert_level=alert_level,
-            persons_count=persons_count,
-            intrusion_duration=intrusion_duration,
-            pdf_path=pdf_filename,
-            image_path=image_filename,
-            video_path=video_path
-        )
-
-        print("Nouvel incident créé")
-
-        print("Incident enregistré dans VIDA DB")
-
-        print("PDF :", pdf_filename)
-        print("IMAGE :", image_filename)
-        print("VIDEO :", video_path)
-
-        import os
-
-        print("PDF EXISTE :", os.path.exists(pdf_filename))
-        print("IMAGE EXISTE :", os.path.exists(image_filename))
-        
-
-        print("DOSSIER ACTUEL :", os.getcwd())
-        print("CHEMIN VIDEO :", video_path)
-        print("CHEMIN ABSOLU :", os.path.abspath(video_path))
-
-        print("VIDEO EXISTE :", os.path.exists(video_path))
-
-        if os.path.exists(video_path):
-            print(
-                "TAILLE VIDEO :",
-                os.path.getsize(video_path),
-                "octets"
+    for name, path in evidence.items():
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"Preuve {name} introuvable : {path}"
             )
 
-        print("VIDEO ENVOYÉE AU MAIL :", video_path)
-        print("EXISTE :", os.path.exists(video_path))
+    timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
 
-        send_alert(
-            to_email=ALERT_EMAIL,
-            timestamp=time.strftime("%Y-%m-%d %H:%M:%S"),
+    saved_incident_id = save_incident(
+        user_id=user_id,
+        camera_id=camera_id,
+        incident_id=incident_id,
+        timestamp=timestamp,
+        client_name=client_name,
+        site_name=site_name,
+        zone_name=zone_name,
+        alert_level=alert_level,
+        persons_count=persons_count,
+        intrusion_duration=intrusion_duration,
+        pdf_path=pdf_filename,
+        image_path=image_filename,
+        video_path=video_path
+    )
+
+    print("Incident enregistré :", saved_incident_id)
+
+    try:
+        email_sent = send_alert(
+            to_email=alert_email,
+            timestamp=timestamp,
             intrusion_duration=intrusion_duration,
             persons_count=persons_count,
-            pdf_path=pdf_filename,
-            image_path=image_filename,
-            video_path=video_path
+            pdf_path=str(evidence["PDF"]),
+            image_path=str(evidence["IMAGE"]),
+            video_path=str(evidence["VIDEO"])
         )
 
-        print("EMAIL DEMANDE")   
+        if email_sent is not True:
+            raise RuntimeError(
+                "Le service mail n'a pas confirmé l'envoi."
+            )
+
+        print("NOTIFICATION EMAIL CONFIRMÉE")
+
+        return {
+            "incident_created": True,
+            "incident_id": saved_incident_id,
+            "email_sent": True,
+            "error": None
+        }
+
+    except Exception as error:
+        print(
+            "INCIDENT CONSERVÉ - ÉCHEC NOTIFICATION :",
+            type(error).__name__,
+            str(error)
+        )
+
+        return {
+            "incident_created": True,
+            "incident_id": saved_incident_id,
+            "email_sent": False,
+            "error": str(error)
+        }

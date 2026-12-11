@@ -1,7 +1,7 @@
 import cv2
 
 # Remplace par l'IP de ta caméra
-rtsp_url = "rtsp://Yves040:Yves46839488@10.10.10.33:554/stream1"
+rtsp_url = "rtsp://Yves040:Yves46839488@192.168.1.120:554/stream1"
 
 # Force l'utilisation de FFMPEG
 cap = cv2.VideoCapture(rtsp_url, cv2.CAP_FFMPEG)

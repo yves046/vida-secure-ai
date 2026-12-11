@@ -1,29 +1,53 @@
 import cv2
+import time
 
-url = "rtsp://Yves040:Yves46839488@10.10.10.33:554/stream1"
+RTSP_URL = "rtsp://Yves040:Yves46839488@10.10.10.197:554/stream1"
 
-cap = cv2.VideoCapture(url)
+print("=== TEST VIDA / OPENCV + FFMPEG ===")
+print("OpenCV :", cv2.__version__)
 
-# Réduit le lag
-cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+cap = cv2.VideoCapture(RTSP_URL, cv2.CAP_FFMPEG)
 
 if not cap.isOpened():
-    print("❌ Impossible d’ouvrir le flux")
-    exit()
+    print("ERREUR : OpenCV + FFmpeg ne peut pas ouvrir le flux RTSP.")
+    exit(1)
 
-print("✅ Flux ouvert")
+print("OK : flux RTSP ouvert avec FFmpeg")
 
-while True:
+fps = cap.get(cv2.CAP_PROP_FPS)
+width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+
+print(f"Résolution : {width}x{height}")
+print(f"FPS annoncé : {fps}")
+
+start = time.time()
+frames = 0
+
+while time.time() - start < 10:
     ret, frame = cap.read()
 
     if not ret:
-        print("❌ Erreur lecture frame")
-        break
+        print("ERREUR : frame non reçue")
+        continue
 
-    cv2.imshow("Camera TEST", frame)
+    frames += 1
 
-    if cv2.waitKey(1) & 0xFF == ord('q'):
-        break
+    if frames == 1:
+        print("PREMIÈRE FRAME REÇUE")
+        print("Taille :", frame.shape)
 
 cap.release()
-cv2.destroyAllWindows()
+
+elapsed = time.time() - start
+
+print()
+print("=== RÉSULTAT ===")
+print("Frames reçues :", frames)
+print("Durée :", round(elapsed, 2), "secondes")
+print("FPS réel :", round(frames / elapsed, 2))
+
+if frames > 0:
+    print("SUCCÈS : VIDA peut recevoir le flux RTSP avec OpenCV + FFmpeg.")
+else:
+    print("ÉCHEC : aucune frame reçue.")

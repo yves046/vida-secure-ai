@@ -1,9 +1,16 @@
-import smtplib
-from email.message import EmailMessage
-import os
 
-EMAIL_SENDER = "laetitiavautrelle17@gmail.com"
-APP_PASSWORD = "cwlq yjoy dfhd odit"
+import os
+import smtplib
+
+from pathlib import Path
+from email.message import EmailMessage
+from dotenv import load_dotenv
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
+
+EMAIL_SENDER = os.getenv("EMAIL_SENDER")
+APP_PASSWORD = os.getenv("EMAIL_APP_PASSWORD")
+
 
 def send_alert(
     to_email,
@@ -15,6 +22,22 @@ def send_alert(
     video_path
 ):
     print("EMAIL EN COURS D'ENVOI")
+
+    if not EMAIL_SENDER or not APP_PASSWORD:
+        raise RuntimeError(
+            "Configuration SMTP incomplète."
+        )
+
+    if not to_email:
+        raise ValueError(
+            "Adresse e-mail destinataire manquante."
+        )
+
+    attachments = [
+        (pdf_path, "application", "pdf"),
+        (image_path, "image", "jpeg"),
+        (video_path, "video", "mp4"),
+    ]
 
     msg = EmailMessage()
 
@@ -39,39 +62,27 @@ Nombre maximal de personnes détectées :
 {persons_count}
 
 Veuillez consulter les pièces jointes :
-
-• Rapport PDF VIDA
-• Capture d'écran de l'intrusion
-• Vidéo de l'intrusion
+- Rapport PDF VIDA
+- Capture d'écran de l'intrusion
+- Vidéo de l'intrusion
 """
     )
 
-    if os.path.exists(pdf_path):
-        with open(pdf_path, "rb") as f:
-            msg.add_attachment(
-                f.read(),
-                maintype="application",
-                subtype="pdf",
-                filename=os.path.basename(pdf_path)
+    for path, maintype, subtype in attachments:
+        if not path or not Path(path).is_file():
+            raise FileNotFoundError(
+                f"Pièce jointe introuvable : {path}"
             )
 
-    if os.path.exists(image_path):
-        with open(image_path, "rb") as f:
+        with open(path, "rb") as file:
             msg.add_attachment(
-                f.read(),
-                maintype="image",
-                subtype="jpeg",
-                filename=os.path.basename(image_path)
+                file.read(),
+                maintype=maintype,
+                subtype=subtype,
+                filename=Path(path).name
             )
 
-    if os.path.exists(video_path):
-        with open(video_path, "rb") as f:
-            msg.add_attachment(
-                f.read(),
-                maintype="video",
-                subtype="mp4",
-                filename=os.path.basename(video_path)
-            )
+    print("SMTP : connexion à Gmail...")
 
     try:
         with smtplib.SMTP_SSL(
@@ -85,19 +96,103 @@ Veuillez consulter les pièces jointes :
                 APP_PASSWORD
             )
 
-            print("Nombre de pièces jointes :", len(msg.get_payload()))
-
-            for part in msg.iter_attachments():
-                print(
-                    "PJ :",
-                    part.get_filename(),
-                    part.get_content_type(),
-                    len(part.get_payload(decode=True))
-                )
+            print("SMTP : authentification réussie")
+            print("SMTP : envoi du message...")
 
             smtp.send_message(msg)
 
         print("EMAIL ENVOYÉ")
 
-    except Exception as e:
-        print("ERREUR EMAIL :", e)
+        return True
+
+    except Exception as error:
+        print(
+            "ERREUR EMAIL :",
+            type(error).__name__,
+            str(error)
+        )
+        raise
+
+
+def send_camera_health_alert(
+    to_email,
+    camera_name,
+    event_type,
+    timestamp,
+    duration_seconds=None
+):
+    if not EMAIL_SENDER or not APP_PASSWORD:
+        raise RuntimeError("Configuration SMTP incomplète.")
+
+    if not to_email:
+        raise ValueError("Adresse e-mail destinataire manquante.")
+
+    if event_type == "OFFLINE":
+        subject = f"VIDA SECURE AI - CAMÉRA HORS LIGNE : {camera_name}"
+
+        body = f"""
+ALERTE DE SANTÉ - VIDA SECURE AI
+
+La caméra suivante est devenue indisponible :
+
+Caméra : {camera_name}
+État : HORS LIGNE
+Date de détection : {timestamp}
+
+Le système tente automatiquement de rétablir la connexion.
+
+Veuillez vérifier l'alimentation, le réseau et la caméra.
+"""
+
+    elif event_type == "ACTIVE":
+        subject = f"VIDA SECURE AI - CAMÉRA RÉTABLIE : {camera_name}"
+
+        duration = (
+            f"{duration_seconds:.1f} secondes"
+            if duration_seconds is not None
+            else "Non disponible"
+        )
+
+        body = f"""
+RÉTABLISSEMENT - VIDA SECURE AI
+
+La connexion de votre caméra est rétablie.
+
+Caméra : {camera_name}
+État : EN LIGNE
+Date du rétablissement : {timestamp}
+Durée de l'interruption : {duration}
+
+La surveillance vidéo peut reprendre.
+"""
+
+    else:
+        raise ValueError(f"Type d'événement inconnu : {event_type}")
+
+    msg = EmailMessage()
+    msg["Subject"] = subject
+    msg["From"] = EMAIL_SENDER
+    msg["To"] = to_email
+    msg.set_content(body)
+
+    print(f"EMAIL SANTÉ : envoi vers {to_email}")
+
+    try:
+        with smtplib.SMTP_SSL(
+            "smtp.gmail.com",
+            465,
+            timeout=20
+        ) as smtp:
+            smtp.login(EMAIL_SENDER, APP_PASSWORD)
+            smtp.send_message(msg)
+
+        print("EMAIL SANTÉ ENVOYÉ")
+        return True
+
+    except Exception as error:
+        print(
+            "ERREUR EMAIL SANTÉ :",
+            type(error).__name__,
+            str(error)
+        )
+        raise

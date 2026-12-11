@@ -32,7 +32,7 @@ os.makedirs("alerts/reports", exist_ok=True)
 # CONFIGURATION
 # =====================================================
 
-RTSP_URL = "rtsp://Yves040:Yves46839488@10.10.10.33:554/stream1"
+RTSP_URL = "rtsp://Yves040:Yves46839488@192.168.1.120:554/stream1"
 
 EMAIL_USER = os.getenv("EMAIL_USER")
 EMAIL_PASSWORD = os.getenv("EMAIL_PASSWORD")
