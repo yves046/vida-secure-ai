@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 import models
 
-from deps import get_db, require_client, require_client_paid
+from deps import get_db, require_client, require_client_paid, get_current_admin
 from services.alert_service import create_alert
 
 
@@ -763,4 +763,78 @@ def update_camera(
         "camera_id": camera.id,
         "is_enabled": camera.is_enabled,
         "status": camera.status
+    }
+
+
+@router.put("/admin/{camera_id}/rtsp")
+def admin_update_camera_rtsp(
+    camera_id: int,
+    data: dict = Body(...),
+    current_admin: models.User = Depends(get_current_admin),
+    db: Session = Depends(get_db),
+):
+    """Mise à jour RTSP réservée aux administrateurs VIDA."""
+
+    from urllib.parse import urlparse
+
+    if os.getenv("VIDA_MODE", "LOCAL").upper() != "CLOUD":
+        raise HTTPException(
+            status_code=409,
+            detail="Cette opération administrative est réservée au mode CLOUD.",
+        )
+
+    rtsp_url = data.get("rtsp_url")
+
+    if not isinstance(rtsp_url, str) or not rtsp_url.strip():
+        raise HTTPException(
+            status_code=400,
+            detail="Une URL RTSP non vide est obligatoire.",
+        )
+
+    rtsp_url = rtsp_url.strip()
+    parsed = urlparse(rtsp_url)
+
+    if parsed.scheme.lower() != "rtsp" or not parsed.hostname:
+        raise HTTPException(
+            status_code=400,
+            detail="URL RTSP invalide.",
+        )
+
+    camera = (
+        db.query(models.Camera)
+        .filter(models.Camera.id == camera_id)
+        .first()
+    )
+
+    if camera is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Caméra introuvable.",
+        )
+
+    if camera.rtsp_url == rtsp_url:
+        return {
+            "message": "L'URL RTSP est déjà à jour.",
+            "camera_id": camera.id,
+            "edge_sync_required": False,
+        }
+
+    camera.rtsp_url = rtsp_url
+    camera.status = "OFFLINE"
+
+    try:
+        db.commit()
+        db.refresh(camera)
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+            status_code=500,
+            detail="Échec de l'enregistrement de la configuration RTSP.",
+        )
+
+    return {
+        "message": "URL RTSP mise à jour. Synchronisation EDGE requise.",
+        "camera_id": camera.id,
+        "status": camera.status,
+        "edge_sync_required": True,
     }
